@@ -8,7 +8,7 @@
 
 角色术语（全项目统一）：**本应用 = 车机端**；手机上运行、产生画面的车联 App（Car+ 车联 / CarWith / Jovi InCar / 荣耀车联 / 百度 CarLife+）= **手机端**。界面文案里"车联 App"一律指后者，不要与车机端混淆。
 
-- 包名 `com.taksssss.carone`，minSdk 32 / targetSdk 36，Kotlin 73 个文件约 3.6 万行
+- 包名 `com.taksssss.carone`，minSdk 31 / targetSdk 36，Kotlin 73 个文件约 3.6 万行
 - **零 Gradle、零 androidx** → 没有 R 类，取资源一律 `resources.getIdentifier`
 - 唯一第三方依赖 media3（备用解码路线），jar 由 `fetch-deps.sh` 下载，不入库
 
