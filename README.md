@@ -111,7 +111,7 @@ CarOne 是 **CarLife 车机端（HU）**，画面来自手机端的 CarLife 手�
 | Python 3、bash        | 构建与自测脚本                                                |
 | media3、Kotlin 编译器 | 由 `fetch-deps.sh` 下载，不入库                               |
 
-包名 `com.taksssss.carone`，minSdk 31 / targetSdk 36；零 Gradle、零 androidx，73 个 Kotlin 文件、约 3.6 万行。构建链是手写 shell + JVM 工具。
+包名 `com.taksssss.carone`，minSdk 30 / targetSdk 36；零 Gradle、零 androidx，73 个 Kotlin 文件、约 3.6 万行。构建链是手写 shell + JVM 工具。
 
 ```bash
 ./fetch-deps.sh && ./check.sh && ./build-test.sh && ./build.sh
