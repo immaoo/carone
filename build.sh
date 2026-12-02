@@ -6,8 +6,9 @@
 # 不依赖 Gradle：所有输入（kotlinc、media3 的 jar、android.jar）都在固定位置。
 #   · 只带 CarLife 那套逻辑，不带 iAP2 / CarPlay / 蓝牙
 #
-# targetSdk 36（Android 16）/ minSdk 31（Android 12），包名 com.taksssss.carone。
-# 33 以下没有 OnBackInvokedDispatcher —— 返回走 onBackPressed()（见 DbgActivity 里那条）
+# targetSdk 36（Android 16）/ minSdk 29（Android 10），包名 com.taksssss.carone。
+# 本分支为 Android 10 兼容版：WindowInsets.Type（API 30）经 InsetsCompat 隔离；
+# setForegroundServiceBehavior（API 31）已做版本保护。
 #
 # 构建前先跑一次 fetch-deps.sh（拉 media3 的 jar 与 kotlinc 到 libs/、tools/）。
 set -euo pipefail
@@ -47,7 +48,7 @@ PY="${PYTHON:-python}"
 VMAJOR=1
 VMINOR=0
 VBASE=322
-VCODE=325
+VCODE=327
 VNAME="$VMAJOR.$VMINOR.$((VCODE - VBASE))"
 STAMP="$(date '+%Y-%m-%d %H:%M')"
 
@@ -168,7 +169,7 @@ echo "==> [4/6] dex（R8：压缩 + 混淆 + 优化）"
 # 映射表（混淆前名 → 混淆后名）单独落一份到 build/mapping.txt：
 # 日志里出现 a.b.c 这种名字时靠它还原，别删。
 "$JDK_WIN/bin/java.exe" -cp "$BT_WIN/lib/d8.jar" com.android.tools.r8.R8 \
-  --min-api 31 --release \
+  --min-api 29 --release \
   --lib "$ANDROID_JAR" \
   --pg-conf "$ROOT_WIN/proguard-rules.pro" \
   --pg-map-output "$ROOT_WIN/build/mapping.txt" \
@@ -190,7 +191,7 @@ echo "==> [5/6] 打包"
   --manifest "$ROOT_WIN/app/src/main/AndroidManifest.xml" \
   -R "$ROOT_WIN/build/res.zip" \
   -o "$ROOT_WIN/build/unsigned.apk" \
-  --min-sdk-version 31 --target-sdk-version 36 --auto-add-overlay \
+  --min-sdk-version 29 --target-sdk-version 36 --auto-add-overlay \
   --version-code "$VCODE" --version-name "$VNAME"
 
 "$PY" - "$ROOT" <<'PY'
@@ -236,7 +237,7 @@ fi
 "$BT_WIN/zipalign.exe" -p -f 4 "$ROOT_WIN/build/unsigned.apk" "$ROOT_WIN/build/aligned.apk"
 "$JDK_WIN/bin/java.exe" -jar "$BT_WIN/lib/apksigner.jar" sign \
   --ks "$KS" --ks-key-alias "$KS_ALIAS" --ks-pass "pass:$KS_PASS" --key-pass "pass:$KS_PASS" \
-  --min-sdk-version 31 --out "$OUT" "$ROOT_WIN/build/aligned.apk"
+  --min-sdk-version 29 --out "$OUT" "$ROOT_WIN/build/aligned.apk"
 
 "$JDK_WIN/bin/java.exe" -jar "$BT_WIN/lib/apksigner.jar" verify --print-certs "$OUT" | head -3
 "$BT_WIN/aapt2.exe" dump badging "$OUT" 2>/dev/null \

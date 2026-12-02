@@ -14,7 +14,7 @@
         两条路都收敛到 `DbgActivity.handleBack()`，行为一致；只是 31/32 上没有
         预测式返回的跟手动画。
     -->
-    <uses-sdk android:minSdkVersion="31" android:targetSdkVersion="36" />
+    <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="36" />
 
     <!--
         只需要联网：七条通道全在 127.0.0.1 上，回环 TCP 属于普通 INTERNET 权限。

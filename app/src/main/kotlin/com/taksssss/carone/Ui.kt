@@ -343,9 +343,7 @@ internal object Ui {
         val r0 = v.paddingRight
         val b0 = v.paddingBottom
         v.setOnApplyWindowInsetsListener { view, insets ->
-            val ins: Insets = insets.getInsets(
-                WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout()
-            )
+            val ins: Insets = InsetsCompat.systemBars(insets)
             view.setPadding(l0 + ins.left, t0 + ins.top, r0 + ins.right, b0 + ins.bottom)
             insets
         }
@@ -900,8 +898,8 @@ internal object Ui {
         // 只取 navigationBars，不并 systemGestures（手势区 inset 是给识别用的）。
         var insetLogged = false
         outer.setOnApplyWindowInsetsListener { v, insets ->
-            val ins = insets.getInsets(WindowInsets.Type.navigationBars())
-            val gestures = insets.getInsets(WindowInsets.Type.systemGestures())
+            val ins = InsetsCompat.navigationBars(insets)
+            val gestures = InsetsCompat.systemGestures(insets)
             // 下限 4dp：部分 ROM 手势导航下 navigationBars 报 0，胶囊会被手势条压住。
             val extra = max(ins.bottom, dp(a, 4f))
             v.setPadding(hMargin, vTop, hMargin, vBottom + extra)

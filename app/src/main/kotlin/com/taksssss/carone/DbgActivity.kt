@@ -1661,11 +1661,11 @@ class DbgActivity : Activity(), CarlifePlusLink.Listener {
 
         // 跟随输入法：ime 一出现就把整张卡片抬起来（导航栏的 inset 直接留成底部留白）
         scrim.setOnApplyWindowInsetsListener { _, insets ->
-            val bar = insets.getInsets(android.view.WindowInsets.Type.systemBars()).bottom
+            val bar = InsetsCompat.systemBars(insets).bottom
             if (scrim.paddingBottom != bar) {
                 scrim.setPadding(0, 0, 0, bar)
             }
-            val ime = insets.getInsets(android.view.WindowInsets.Type.ime()).bottom
+            val ime = InsetsCompat.ime(insets).bottom
             // 键盘收起时回到 0 —— 动画保持一致，别「弹起是滑的、落下是跳的」
             if (card.translationY != -ime.toFloat()) {
                 card.animate().translationY(-ime.toFloat()).setDuration(180).start()
@@ -3245,10 +3245,8 @@ class DbgActivity : Activity(), CarlifePlusLink.Listener {
         }
         v.setOnApplyWindowInsetsListener { view, insets ->
             try {
-                view.setPadding(
-                    0, insets.getInsets(WindowInsets.Type.systemBars()).top,
-                    0, insets.getInsets(WindowInsets.Type.systemBars()).bottom
-                )
+                val bar = InsetsCompat.systemBars(insets)
+                view.setPadding(0, bar.top, 0, bar.bottom)
             } catch (ignored: Throwable) {
             }
             insets
@@ -5053,9 +5051,7 @@ class DbgActivity : Activity(), CarlifePlusLink.Listener {
     /** 浏览器页真 edge-to-edge：顶部不 pad，底部导航条与左右刘海让开；与首页 padForSystemBars 不同。 */
     private fun padBrowserEdgeToEdge(v: View) {
         v.setOnApplyWindowInsetsListener { view, insets ->
-            val i = insets.getInsets(
-                WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout()
-            )
+            val i = InsetsCompat.browserBars(insets)
             view.setPadding(i.left, 0, i.right, i.bottom)
             insets
         }
@@ -5069,7 +5065,7 @@ class DbgActivity : Activity(), CarlifePlusLink.Listener {
         val base = Ui.dp(this, baseTopDp)
         val bottom = Ui.dp(this, bottomDp)
         body.setOnApplyWindowInsetsListener { v, insets ->
-            val top = insets.getInsets(WindowInsets.Type.systemBars()).top + base
+            val top = InsetsCompat.systemBars(insets).top + base
             v.setPadding(padH, top, padH, bottom)
             insets
         }
@@ -5077,7 +5073,7 @@ class DbgActivity : Activity(), CarlifePlusLink.Listener {
         body.post {
             val ins = root?.rootWindowInsets
             if (ins != null && body.paddingTop <= base) {
-                val top = ins.getInsets(WindowInsets.Type.systemBars()).top + base
+                val top = InsetsCompat.systemBars(ins).top + base
                 body.setPadding(padH, top, padH, bottom)
             }
         }
@@ -5086,7 +5082,7 @@ class DbgActivity : Activity(), CarlifePlusLink.Listener {
     /** [showBrowserOverlay] 的兜底：新子树没收到首次 inset 派发时直接问窗口要一次。 */
     private fun applyBrowserPageInsets(v: View) {
         val ins = root?.rootWindowInsets ?: return
-        val i = ins.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+        val i = InsetsCompat.browserBars(ins)
         if (i.top == 0 && i.bottom == 0 && i.left == 0 && i.right == 0) {
             return
         }

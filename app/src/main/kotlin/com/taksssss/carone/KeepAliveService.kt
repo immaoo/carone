@@ -191,8 +191,11 @@ class KeepAliveService : Service() {
             .setOnlyAlertOnce(true)           // 更新状态不重复响
             .setShowWhen(false)               // 不显示时间戳：这条通知的时间没有意义
             .setCategory(Notification.CATEGORY_SERVICE)
-            // Android 12+：前台服务通知默认最多延迟 10 秒，投屏状态要立刻可见
-            .setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
+        // Android 12+：前台服务通知默认最多延迟 10 秒，投屏状态要立刻可见。
+        // API 31 才有的方法，低版本跳过（通知晚一点出现，服务本身照跑）。
+        if (android.os.Build.VERSION.SDK_INT >= 31) {
+            b.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
+        }
         // 重连进行中改按钮文字，表明此刻按了没用
         b.addAction(Notification.Action.Builder(
             null, if (busy) "重连中…" else "重连", rc).build())
