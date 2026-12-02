@@ -3161,9 +3161,6 @@ class DbgActivity : Activity(), CarlifePlusLink.Listener {
         settings = st
         settingsLayer = st
 
-        // 关于页「关注」分组 —— 抖音 / 小红书 / 酷安三个账号，点了跳过去。
-        // 三条链接都是真实的个人主页（分享页带 sec_uid / user_id，
-        // 能直达，不用再落搜索页）；uid 不再显示在行内。
         val ab = AboutScreen(this, object : AboutScreen.Actions {
             override fun onGitHub() {
                 // 开源仓库走系统浏览器；车机没装浏览器时给出完整地址，用户可自行输入。
@@ -3172,26 +3169,6 @@ class DbgActivity : Activity(), CarlifePlusLink.Listener {
                     leavingByUs = false
                     notifyUser("没能打开 GitHub，请用浏览器访问 " + GITHUB_URL)
                 }
-            }
-
-            override fun onDouyin() {
-                // 抖音只发分享短链（v.douyin.com），裸发；其他形态落地页均空。
-                openSocial(
-                    arrayOf(DOUYIN_URL),
-                    "com.ss.android.ugc.aweme", "抖音"
-                )
-            }
-
-            override fun onXiaohongshu() {
-                // 小红书先试私有 scheme（第一轮钉包名），https 长链兜底裸发；App Link 形态 App 升级后不再落地内容。
-                openSocial(
-                    arrayOf(XHS_SCHEME, XHS_URL),
-                    "com.xingin.xhs", "小红书"
-                )
-            }
-
-            override fun onCoolapk() {
-                openSocial(arrayOf(COOLAPK_URL), "com.coolapk.market", "酷安")
             }
         })
         about = ab
@@ -6509,10 +6486,10 @@ class DbgActivity : Activity(), CarlifePlusLink.Listener {
     private var prePipPage = -1
 
     /**
-     * 「这一次离开是应用自己发起的」（点「关注」行跳去抖音 / 小红书 / 酷安）。
+     * 「这一次离开是应用自己发起的」（点关于页的 GitHub 链接）。
      *
      * [onUserLeaveHint] 分不清「按 Home 回桌面」和「跳去别家 App」——
-     * 不置这个标志的话，点一行社交链接就会先把本应用缩成画中画，再打开对方 App。
+     * 不置这个标志的话，点链接就会先把本应用缩成画中画，再打开对方 App。
      */
     private var leavingByUs = false
 
@@ -7012,24 +6989,6 @@ class DbgActivity : Activity(), CarlifePlusLink.Listener {
         if (castingLive() && pipOn()) {
             enterPip("home-key")
         }
-    }
-
-    /**
-     * 打开社交主页：按候选顺序试，App scheme 第一轮钉包名、https 裸发交给 App Link/浏览器。
-     * @param uris 候选 URI
-     * @param pkg 优先包名（只对非 http 生效）
-     * [leavingByUs] 标记主动跳去别家 App。
-     */
-    private fun openSocial(uris: Array<String>, pkg: String, name: String) {
-        leavingByUs = true
-        for (u in uris) AppLog.i(TAG, "Open $name -> $u")
-        // 第一轮：只把 App scheme 钉进目标 App。
-        for (u in uris) if (!u.startsWith("http") && tryOpen(u, pkg)) return
-        // 第二轮全部裸发（不是每条试两次），否则第一条被浏览器接住后面 scheme 就轮不到。
-        for (u in uris) if (tryOpen(u, null)) return
-        leavingByUs = false
-        notifyUser("没能打开$name，请检查是否安装了对应应用")
-        AppLog.w(TAG, "Every way to open $name failed: " + uris.joinToString(" | "))
     }
 
     /** 试一把 startActivity；没人接就返回 false（不弹任何东西）。 */
@@ -8138,37 +8097,6 @@ class DbgActivity : Activity(), CarlifePlusLink.Listener {
 
         /** 采样间隔 1 秒，须对齐 fps 更新周期（否则同值记两次、N 个采样只覆盖 N/2 秒）。 */
         private const val FPS_SAMPLE_MS = 1000L
-
-        /** 抖音 sec_uid（账号加密 id，稳定）；由其派生的长链/scheme 仅留档。 */
-        private const val DOUYIN_SEC_UID =
-            "MS4wLjABAAAAT1O314XZ-gbhkc5Vx_10HKTFSBfRCVyJhI9YdFaf204"
-
-        /** 抖音网页长链：留档，不在候选列表（App Links 接管后落地页空）。 */
-        private const val DOUYIN_WEB = "https://www.douyin.com/user/" + DOUYIN_SEC_UID
-
-        /** 抖音私有 scheme：留档，不在候选列表（钉包名无匹配 activity，裸发又会落空白页）。 */
-        private const val DOUYIN_SCHEME = "snssdk1128://user/profile/" + DOUYIN_SEC_UID
-
-        /** 抖音数字 uid scheme：不在候选列表（能唤起但落地页空白，需开放平台签名跳转）。 */
-        private const val DOUYIN_SCHEME_UID =
-            "snssdk1128://user/profile/2223882182?refer=web"
-
-        /** 抖音分享短链：失效了换新的；必须先于 DOUYIN_URL 声明（const 不能向后引用）。 */
-        private const val DOUYIN_SHORT = "https://v.douyin.com/jedVEHFUkuA/"
-
-        /** 抖音主页当前唯一候选（分享短链）：长链会被浏览器接走，短链才落 App；https 候选只走第二轮裸发。 */
-        private const val DOUYIN_URL = DOUYIN_SHORT
-
-        /** 小红书私有 scheme 排第一（绕过 App Link 直接走 App 深链路由）；钉不上再裸发 XHS_URL。 */
-        private const val XHS_SCHEME =
-            "xhsdiscover://user/5ba6282c6b58b733daff0893"
-
-        /** 小红书主页 https 长链（user/profile 后是 user_id），已降到第二道。 */
-        private const val XHS_URL =
-            "https://www.xiaohongshu.com/user/profile/5ba6282c6b58b733daff0893"
-
-        /** 酷安主页（/u/ 后面是酷安的数字 uid）。 */
-        private const val COOLAPK_URL = "https://www.coolapk.com/u/423329"
 
         /** 项目开源仓库：关于页入口与首次启动免责声明共用。 */
         private const val GITHUB_URL = "https://github.com/taksssss/carone"

@@ -8,7 +8,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 
 /**
- * 关于页（底栏第三个目的地）：版本信息 + 开源仓库 + 「关注」平台入口。
+ * 关于页（底栏第三个目的地）：版本信息 + 开源仓库。
  * 版式同首页/设置页；构建时刻不上屏（版本号已能自证包）。
  */
 internal class AboutScreen(c: Context, private val a: Actions) : ScrollView(c) {
@@ -16,15 +16,6 @@ internal class AboutScreen(c: Context, private val a: Actions) : ScrollView(c) {
     interface Actions {
         /** 打开 GitHub 仓库。 */
         fun onGitHub()
-
-        /** 打开抖音。 */
-        fun onDouyin()
-
-        /** 打开小红书。 */
-        fun onXiaohongshu()
-
-        /** 打开酷安。 */
-        fun onCoolapk()
     }
 
     init {
@@ -75,34 +66,5 @@ internal class AboutScreen(c: Context, private val a: Actions) : ScrollView(c) {
         val rlp = LinearLayout.LayoutParams(Ui.MATCH, Ui.WRAP)
         rlp.topMargin = Ui.dp(c, 2f)
         body.addView(repo, rlp)
-
-        Ui.section(body, c, "关 注")
-        val social = Ui.card(c)
-        social.addView(
-            Ui.row(
-                c, "抖音", "得闲聊数码", null, true,
-                icon = M3Icon(c, M3Icon.DOUYIN, true, Ui.PRIMARY),
-                click = View.OnClickListener { a.onDouyin() }
-            ).view
-        )
-        Ui.divider(social, c)
-        social.addView(
-            Ui.row(
-                c, "小红书", "得闲聊数码", null, true,
-                icon = M3Icon(c, M3Icon.XIAOHONGSHU, true, Ui.PRIMARY),
-                click = View.OnClickListener { a.onXiaohongshu() }
-            ).view
-        )
-        Ui.divider(social, c)
-        social.addView(
-            Ui.row(
-                c, "酷安", "得閒", null, true,
-                icon = M3Icon(c, M3Icon.COOLAPK, true, Ui.PRIMARY),
-                click = View.OnClickListener { a.onCoolapk() }
-            ).view
-        )
-        val slp = LinearLayout.LayoutParams(Ui.MATCH, Ui.WRAP)
-        slp.topMargin = Ui.dp(c, 2f)
-        body.addView(social, slp)
     }
 }

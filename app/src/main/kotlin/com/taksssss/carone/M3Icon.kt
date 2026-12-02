@@ -10,7 +10,6 @@ import kotlin.math.min
 /**
  * 手绘 24dp 矢量图标（工程无 res/，系统 drawable 为 Holo 造型）。
  * 按 24×24 网格布点后整体缩放；选中用 filled，图标本身设 importantForAccessibility=NO。
- * 社交图标取自 Arcticons（CC BY-SA 4.0），圆弧已离线拆成三次贝塞尔（解析器不支持 A/a）。
  */
 internal class M3Icon(
     c: Context,
@@ -32,15 +31,6 @@ internal class M3Icon(
         /** 稿纸：日志。 */
         const val LOG = 3
 
-        /** 抖音 —— 关于页「关注」分组，Arcticons 同套笔触。 */
-        const val DOUYIN = 4
-
-        /** 小红书 —— 同上，Arcticons `xiaohongshu-rednote`。 */
-        const val XIAOHONGSHU = 5
-
-        /** 酷安 —— 同上，Arcticons `coolapk`。 */
-        const val COOLAPK = 6
-
         /** GitHub 仓库：官方标记，关于页项目入口。 */
         const val GITHUB = 9
 
@@ -49,22 +39,6 @@ internal class M3Icon(
 
         /** 右箭头：行尾「后面还有一层」，按 24 网格居中。 */
         const val CHEVRON = 8
-
-        /** 社交图标 pathData：Arcticons CC BY-SA 4.0，48→24 网格、圆弧已拆成三次贝塞尔，只含 M/L/C/Z。 */
-        private const val SOCIAL_DOUYIN =
-            "M 9.3650 11.2000 C 6.4543 11.1973 4.0915 13.5527 4.0851 16.4634 C 4.0787 19.3741 6.4311 " +
-                "21.7399 9.3417 21.7500 C 12.2524 21.7601 14.6212 19.4107 14.6350 16.5000 L 14.6350 2.2500 " +
-                "C 14.6350 5.1633 16.9967 7.5250 19.9100 7.5250"
-
-        /** 外层圆角方（小红书 App 图标轮廓），内为字形的线描版。 */
-        private const val SOCIAL_XIAOHONGSHU =
-            "M4.75,2.75 L19.25,2.75 C20.3546,2.75 21.25,3.6454 21.25,4.75 L21.25,19.25 C21.25,20.3546 20.3546,21.25 19.25,21.25 L4.75,21.25 C3.6454,21.25 2.75,20.3546 2.75,19.25 L2.75,4.75 C2.75,3.6454 3.6454,2.75 4.75,2.75 Z M 16.1270 9.6870 L 16.1270 14.3130 M 13.2365 10.4250 L 13.2365 14.3130 M 12.4750 10.4250 L 13.9985 10.4250 M 11.9795 14.3130 L 14.3810 14.3130 M 15.1805 10.4250 L 17.2455 10.4250 C 17.4905 10.4250 17.6880 10.6230 17.6880 10.8675 L 17.6880 12.2155 M 14.9075 12.2150 L 18.5045 12.2150 C 18.6359 12.2150 18.7618 12.2672 18.8547 12.3602 C 18.9475 12.4531 18.9996 12.5791 18.9995 12.7105 L 18.9995 13.8175 C 18.9995 14.0909 18.7779 14.3125 18.5045 14.3125 L 17.5895 14.3125 M 18.5190 10.6585 L 19.0000 10.2135 M 10.8420 14.3130 L 9.7830 14.3130 M 8.5940 10.9855 L 8.9425 13.5205 M 5.3415 10.9855 L 5.0000 13.6500 M 6.9610 9.6870 L 6.9610 13.6330 C 6.9610 14.0080 6.6565 14.3130 6.2810 14.3130 L 6.1000 14.3130 M 10.8420 9.6870 L 10.1585 11.3135 L 11.0915 11.3135 L 10.4080 12.9395 L 11.3405 12.9395"
-
-        private const val SOCIAL_COOLAPK =
-            "M 13.1040 10.2080 C 11.0480 8.5765 9.1315 7.1745 7.0755 7.1745 C 4.4104 7.1745 2.2500 " +
-                "9.3349 2.2500 12.0000 C 2.2500 14.6651 4.4104 16.8255 7.0755 16.8255 C 9.9800 16.8255 " +
-                "14.9370 11.0180 16.4000 7.4585 L 21.7500 16.8250 C 20.3060 15.7150 17.7525 13.8270 15.3500 " +
-                "11.9995"
 
         /** GitHub 官方标记（simple-icons，24×24 网格）；实心字形，不用自画的分叉图。 */
         private const val GITHUB_MARK =
@@ -92,10 +66,7 @@ internal class M3Icon(
     private val p = Path()
     private val hole = Path()
 
-    /** 社交图标路径只解析一次，之后每帧直接 drawPath。 */
-    private val douyinPath: Path by lazy { SvgPath.build(SOCIAL_DOUYIN) }
-    private val xhsPath: Path by lazy { SvgPath.build(SOCIAL_XIAOHONGSHU) }
-    private val coolapkPath: Path by lazy { SvgPath.build(SOCIAL_COOLAPK) }
+    /** GitHub 图标路径只解析一次，之后每帧直接 drawPath。 */
     private val githubPath: Path by lazy { SvgPath.build(GITHUB_MARK) }
 
     init {
@@ -138,9 +109,6 @@ internal class M3Icon(
             LOG -> drawLog(canvas)
             UNFOLD -> drawUnfold(canvas)
             CHEVRON -> drawChevron(canvas)
-            DOUYIN -> drawSocial(canvas, douyinPath)
-            XIAOHONGSHU -> drawSocial(canvas, xhsPath)
-            COOLAPK -> drawSocial(canvas, coolapkPath)
             GITHUB -> drawGithub(canvas)
         }
         canvas.restore()
@@ -255,13 +223,6 @@ internal class M3Icon(
         canvas.drawPath(p, stroke)
     }
 
-    /** 社交图标：Arcticons 同套笔触、色随 [tint]；描边固定 1.4（比底栏细一档，字形密）。 */
-    private fun drawSocial(canvas: Canvas, path: Path) {
-        stroke.color = tint
-        stroke.strokeWidth = 1.4f
-        canvas.drawPath(path, stroke)
-    }
-
     /** GitHub 官方标记：字形本身就是实心的，选中态也不改造型，只随 tint 换色。 */
     private fun drawGithub(canvas: Canvas) {
         canvas.drawPath(githubPath, fill)
@@ -270,7 +231,7 @@ internal class M3Icon(
 
 /**
  * 迷你 SVG 路径解析器：把 pathData 转成 [Path]，支持 M/L/H/V/C/S/Q/T/Z（绝对+相对）。
- * 不支持圆弧（A/a）—— Arcticons 的路径已离线拆成三次贝塞尔后再进源码。
+ * 不支持圆弧（A/a）—— 复杂路径已离线拆成三次贝塞尔后再进源码。
  */
 private object SvgPath {
 
