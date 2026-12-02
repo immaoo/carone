@@ -1,13 +1,14 @@
 package com.taksssss.carone
 
 import android.content.Context
+import android.os.Build
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 
-/** 设置页：外观 / 投屏 / 调试 / 提示四组，按真实值构建；refresh() 只应对外部改动。 */
+/** 设置页：外观 / 投屏 / 调试 / 提示四组 + 折叠的关于；refresh() 只应对外部改动。 */
 internal class SettingsScreen(c: Context, p: Prefs, private val a: Actions) : ScrollView(c) {
 
     interface Actions {
@@ -39,6 +40,9 @@ internal class SettingsScreen(c: Context, p: Prefs, private val a: Actions) : Sc
 
         /** 投屏退出按钮是否显示。 */
         fun onShowCastExit(v: Boolean)
+
+        /** 打开 GitHub 仓库（折叠的关于区入口）。 */
+        fun onGitHub()
     }
 
     private val decoderRow: Ui.Row
@@ -52,6 +56,9 @@ internal class SettingsScreen(c: Context, p: Prefs, private val a: Actions) : Sc
     private val fpsRow: Ui.Row
     private val audioHintRow: Ui.Row
     private val castExitRow: Ui.Row
+    private lateinit var aboutRow: Ui.Row
+    private lateinit var aboutDetail: LinearLayout
+    private var aboutOpen = false
 
     /** 回填时屏蔽回调，避免 refresh 反向写入设置。 */
     private var binding = false
@@ -153,6 +160,55 @@ internal class SettingsScreen(c: Context, p: Prefs, private val a: Actions) : Sc
         val tlp2 = LinearLayout.LayoutParams(Ui.MATCH, Ui.WRAP)
         tlp2.topMargin = Ui.dp(c, 2f)
         body.addView(tip, tlp2)
+
+        // 关于：整组折叠，默认收起。图标用 UNFOLD 表「就地展开」，不是跳页。
+        Ui.section(body, c, "关 于")
+        val aboutCard = Ui.card(c)
+        aboutRow = Ui.row(
+            c, "关于", "Cars in One", null, true, picker = true
+        ) { toggleAbout() }
+        aboutCard.addView(aboutRow.view)
+        aboutDetail = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
+        aboutDetail.addView(Ui.row(c, "版本", null, Ver.VERSION, false, click = null).view)
+        Ui.divider(aboutDetail, c)
+        aboutDetail.addView(
+            Ui.row(
+                c, "设备", null,
+                Build.MANUFACTURER + " " + Build.MODEL, false, click = null
+            ).view
+        )
+        Ui.divider(aboutDetail, c)
+        aboutDetail.addView(
+            Ui.row(
+                c, "系统", null,
+                "Android " + Build.VERSION.RELEASE + "（API " + Build.VERSION.SDK_INT + "）",
+                false, click = null
+            ).view
+        )
+        Ui.divider(aboutDetail, c)
+        aboutDetail.addView(
+            Ui.row(
+                c, "GitHub 仓库", "taksssss/carone", null, true,
+                icon = M3Icon(c, M3Icon.GITHUB, false, Ui.PRIMARY),
+                click = View.OnClickListener { a.onGitHub() }
+            ).view
+        )
+        aboutDetail.visibility = View.GONE
+        aboutCard.addView(aboutDetail)
+        val alp = LinearLayout.LayoutParams(Ui.MATCH, Ui.WRAP)
+        alp.topMargin = Ui.dp(c, 2f)
+        body.addView(aboutCard, alp)
+    }
+
+    /** 展开/收起关于详情：行尾 UNFOLD 图标切实心表「已展开」。 */
+    private fun toggleAbout() {
+        aboutOpen = !aboutOpen
+        aboutDetail.visibility = if (aboutOpen) View.VISIBLE else View.GONE
+        (aboutRow.view as? ViewGroup)?.let { row ->
+            for (i in 0 until row.childCount) {
+                (row.getChildAt(i) as? M3Icon)?.set(M3Icon.UNFOLD, aboutOpen, Ui.DIM)
+            }
+        }
     }
 
     /** 按当前 prefs 重画各项值。 */

@@ -35,7 +35,7 @@
 | `CarlifeAudio.kt` | 媒体音频：队列、自适应变速排水、通话保护、AudioTrack 健康看门狗 |
 | `NavAudio.kt` / `NavMix.kt` / `Resample.kt` / `PcmProbe.kt` | 导航播报：重采样、混音让路、噪声判定 |
 | `CarlifeTouch.kt` | 触摸回注（复合动作通道 `0x68001`，多指靠字段 4/5） |
-| `HomeScreen.kt` / `SettingsScreen.kt` / `AboutScreen.kt` / `Ui.kt` | 三页界面（仿 Coui，不是 Material 3） |
+| `HomeScreen.kt` / `SettingsScreen.kt` / `Ui.kt` | 两页界面（首页/设置，仿 Coui）；关于折叠在设置页底部 |
 | `Frosted.kt` / `Backdrop.kt` | 底栏实时磨砂（显示列表录制 + 常量平移） |
 | `EncodeSize.kt` | 编码分辨率换算（对齐 2、缩放长边 1920） |
 | `FpsHint.kt` | 帧率提示判据（纯逻辑，自测覆盖） |

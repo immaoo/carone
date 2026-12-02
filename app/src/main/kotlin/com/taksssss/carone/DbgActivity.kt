@@ -105,16 +105,14 @@ class DbgActivity : Activity(), CarlifePlusLink.Listener {
     private var prefs: Prefs? = null
     private var home: HomeScreen? = null
     private var settings: SettingsScreen? = null
-    private var about: AboutScreen? = null
 
     // M3 底栏，投屏页隐藏以免切掉 80dp 画面。
     private var navBar: Ui.NavBar? = null
 
-    /** 首页/设置/关于是平级三页，三个 layer 是 pager 的子视图。 */
+    /** 首页/设置是平级两页，两个 layer 是 pager 的子视图；关于已折叠进设置。 */
     private var pager: Pager? = null
     private var homeLayer: View? = null
     private var settingsLayer: View? = null
-    private var aboutLayer: View? = null
     private var castLayer: View? = null
 
     /** 投屏页的调试按钮栏：调试模式关掉时整条不出现，把屏幕全给画面。 */
@@ -3157,11 +3155,7 @@ class DbgActivity : Activity(), CarlifePlusLink.Listener {
                 armCastExitFade()
                 AppLog.i(TAG, "Cast exit button -> " + (if (v) "on" else "off"))
             }
-        })
-        settings = st
-        settingsLayer = st
 
-        val ab = AboutScreen(this, object : AboutScreen.Actions {
             override fun onGitHub() {
                 // 开源仓库走系统浏览器；车机没装浏览器时给出完整地址，用户可自行输入。
                 leavingByUs = true
@@ -3171,19 +3165,17 @@ class DbgActivity : Activity(), CarlifePlusLink.Listener {
                 }
             }
         })
-        about = ab
-        aboutLayer = ab
+        settings = st
+        settingsLayer = st
 
         val hlm = homeLayer ?: hm
         val slm = settingsLayer ?: st
-        val alm = aboutLayer ?: ab
 
-        // 三个底栏目的地平级，装进自绘 Pager；滑动/点击/返回共用一条位移曲线。
+        // 两个底栏目的地平级，装进自绘 Pager；关于已折叠进设置页。
         val pg = Pager(this)
         pager = pg
         pg.addView(hlm, ViewGroup.LayoutParams(Ui.MATCH, Ui.MATCH))
         pg.addView(slm, ViewGroup.LayoutParams(Ui.MATCH, Ui.MATCH))
-        pg.addView(alm, ViewGroup.LayoutParams(Ui.MATCH, Ui.MATCH))
         pg.listener = object : Pager.Listener {
             override fun onPageSettled(i: Int) {
                 // 落定才切逻辑页、改底栏选中态。拖动途中只挪页面、不改「现在在哪」——
@@ -3213,13 +3205,12 @@ class DbgActivity : Activity(), CarlifePlusLink.Listener {
         // 首页/设置页要显示系统栏，内容必须避开状态栏与导航栏（投屏页则反之，全屏）
         applyInsets(hlm)
         applyInsets(slm)
-        applyInsets(alm)
 
-        // 底栏三平级 tab，设置是其中一项；点击只把 pager 滑到对应页。投屏页整块隐藏。
+        // 底栏两项平级 tab，关于已折叠进设置；点击只把 pager 滑到对应页。投屏页整块隐藏。
         val nav = Ui.navigationBar(
             this,
-            arrayOf("首页", "设置", "关于"),
-            intArrayOf(M3Icon.HOME, M3Icon.TUNE, M3Icon.INFO),
+            arrayOf("首页", "设置"),
+            intArrayOf(M3Icon.HOME, M3Icon.TUNE),
             { i -> onNavPick(i) },
             box
         )
@@ -3422,7 +3413,6 @@ class DbgActivity : Activity(), CarlifePlusLink.Listener {
                 pager?.announceForAccessibility(
                     when (p) {
                         PAGE_SETTINGS -> "设置"
-                        PAGE_ABOUT -> "关于"
                         else -> "首页"
                     }
                 )
@@ -3476,17 +3466,15 @@ class DbgActivity : Activity(), CarlifePlusLink.Listener {
 
     // ------------------------------------------------------------ 底栏 / 页码换算
 
-    /** 逻辑页 → 底栏下标。投屏页不是底栏目的地，落到「首页」。 */
+    /** 逻辑页 → 底栏下标。投屏页不是底栏目的地，落到「首页」；关于已并入设置。 */
     private fun navIndex(p: Int): Int = when (p) {
         PAGE_SETTINGS -> 1
-        PAGE_ABOUT -> 2
         else -> 0
     }
 
     /** 底栏下标 → 逻辑页。 */
     private fun navPage(i: Int): Int = when (i) {
         1 -> PAGE_SETTINGS
-        2 -> PAGE_ABOUT
         else -> PAGE_HOME
     }
 
@@ -8057,9 +8045,6 @@ class DbgActivity : Activity(), CarlifePlusLink.Listener {
         private const val PAGE_HOME = 0
         private const val PAGE_SETTINGS = 1
         private const val PAGE_CAST = 2
-
-        /** 关于页编号排最后，避免与投屏页撞（投屏页非底栏目的地）。 */
-        private const val PAGE_ABOUT = 3
 
         /** 换主题淡出时长 260ms，与底栏翻页 settle 一致。 */
         private const val THEME_FADE_MS = 260L
