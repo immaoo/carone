@@ -114,7 +114,10 @@ internal class Frosted(c: Context) : View(c) {
         }
         val src = source
         val now = SystemClock.uptimeMillis()
-        if (src != null && canvas.isHardwareAccelerated && now >= retryAt) {
+        // RenderEffect 是 API 31+；低版本直接走半透明底色兜底，
+        // 否则 syncEffect 的 catch 里再调 setRenderEffect(null) 会二次崩溃。
+        val canFrost = android.os.Build.VERSION.SDK_INT >= 31
+        if (canFrost && src != null && canvas.isHardwareAccelerated && now >= retryAt) {
             syncEffect()
             if (dirty || !recorded) {
                 record(src)
@@ -218,7 +221,10 @@ internal class Frosted(c: Context) : View(c) {
             node.setRenderEffect(RenderEffect.createChainEffect(sat, blur))
         } catch (t: Throwable) {
             effectRadius = -1f
-            node.setRenderEffect(null)
+            // setRenderEffect 也是 API 31+，catch 里再调会二次崩溃。
+            if (android.os.Build.VERSION.SDK_INT >= 31) {
+                try { node.setRenderEffect(null) } catch (ignored: Throwable) {}
+            }
             onFail("effect", t)
         }
     }

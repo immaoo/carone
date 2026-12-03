@@ -48,7 +48,7 @@ PY="${PYTHON:-python}"
 VMAJOR=1
 VMINOR=0
 VBASE=322
-VCODE=327
+VCODE=328
 VNAME="$VMAJOR.$VMINOR.$((VCODE - VBASE))"
 STAMP="$(date '+%Y-%m-%d %H:%M')"
 
